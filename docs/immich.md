@@ -21,7 +21,7 @@ Immich uses a dedicated PostgreSQL instance with the VectorChord extension, mana
 
 - App manifest: `apps/immich-db.yml`
 - Chart: `charts/immich-db`
-- Image: `ghcr.io/tensorchord/cloudnative-vectorchord:16.15-1.1.1`
+- Image: `ghcr.io/tensorchord/cloudnative-vectorchord:16.9-0.4.3`
 - Service: `immich-postgres-service:5432` (namespace `immich`)
 - Postgres starts with `shared_preload_libraries=vchord.so`, `--data-checksums`, `PGDATA=/var/lib/postgresql/data/pgdata`
 - Storage: `immich-db-pvc` (5Gi, `local-storage`, hostPath `/storage/config/immich-db`) — see `volumes/immich-db.volume.yml`
