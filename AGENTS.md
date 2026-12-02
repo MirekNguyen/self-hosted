@@ -91,7 +91,9 @@ volumes:
 
 ### External Helm charts
 
-Some apps (cert-manager, external-secrets, argocd) reference external Helm repos directly in their `apps/*.yml` manifest with `repoURL` pointing to the upstream chart repository.
+Some apps (cert-manager, external-secrets, immich) reference external Helm repos directly in their `apps/*.yml` manifest with `repoURL` pointing to the upstream chart repository.
+
+Argo CD manages itself: `charts/argocd` is a **Kustomize** overlay of the upstream `cluster-install` manifests pinned by `?ref=vX.Y.Z` (see `docs/argocd.md`).
 
 ## Secrets management
 
@@ -168,7 +170,7 @@ Rules for agents:
 | Open WebUI | chat.mirekng.com | custom | LLM chat UI (PocketID SSO), migrated from Dokploy | `docs/open-webui.md` |
 | Hermes Agent | hermes.mirekng.com (dashboard), gateway.mirekng.com (API) | custom | AI agent + Telegram bot, migrated from Dokploy | `docs/hermes.md` |
 | Home Assistant | home.mirekng.com | custom | Home automation | — |
-| ArgoCD | argocd.mirekng.com | external | GitOps deployment | — |
+| ArgoCD | argocd.mirekng.com | kustomize (upstream) | GitOps deployment (self-managed) | `docs/argocd.md` |
 | cert-manager | — | external | TLS certificate automation (Let's Encrypt + Cloudflare DNS) | — |
 | External Secrets | — | external | Secrets sync from Infisical | — |
 
