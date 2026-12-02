@@ -1,0 +1,29 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+resources:
+  # Upstream Argo CD install (CRDs, controllers, RBAC). Bump `ref` to upgrade and
+  # read docs/operator-manual/upgrading/<from>-<to>.md first.
+  - https://github.com/argoproj/argo-cd//manifests/cluster-install?ref=v3.6.4
+  - ingress.yml
+
+patches:
+  # TLS terminates at Traefik; argocd-server serves plain HTTP behind it.
+  - target:
+      kind: ConfigMap
+      name: argocd-cmd-params-cm
+    patch: |-
+      - op: add
+        path: /data
+        value:
+          server.insecure: "true"
+  # Never prune/delete the CRDs: removing them would delete every Application.
+  - target:
+      kind: CustomResourceDefinition
+      group: apiextensions.k8s.io
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          argocd.argoproj.io/sync-options: Prune=false,Delete=false
