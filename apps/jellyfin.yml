@@ -17,7 +17,7 @@ spec:
 
         image:
           repository: linuxserver/jellyfin
-          tag: 12.4ubu2604-ls57
+          tag: 12.4ubu2604-ls62
 
         ports:
           containerPort: 8096
@@ -27,7 +27,7 @@ spec:
           port: 8097
           image:
             repository: openresty/openresty
-            tag: alpine
+            tag: 1.31.9.1-alpine
 
         ingress:
           host: mirekng.com

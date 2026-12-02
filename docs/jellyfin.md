@@ -15,7 +15,7 @@ Client -> Ingress (tv.mirekng.com:443) -> Service (:8096) -> subtitle-proxy (:80
 
 Neither Streamyfin nor Fladder sends the `AlwaysBurnInSubtitleWhenTranscoding` flag in their PlaybackInfo requests. Without it, Jellyfin strips subtitle streams during transcoding (`-map -0:s`) and never applies a burn-in filter.
 
-The sidecar proxy (`openresty/openresty:alpine`) intercepts `POST /Items/*/PlaybackInfo` requests and injects `"AlwaysBurnInSubtitleWhenTranscoding":true` into the JSON body. This only affects transcoded playback — direct play is unaffected since the server doesn't touch the stream.
+The sidecar proxy (`openresty/openresty:1.31.9.1-alpine`) intercepts `POST /Items/*/PlaybackInfo` requests and injects `"AlwaysBurnInSubtitleWhenTranscoding":true` into the JSON body. This only affects transcoded playback — direct play is unaffected since the server doesn't touch the stream.
 
 **Files:**
 - `charts/jellyfin/templates/subtitle-proxy-configmap.yml` — OpenResty/nginx config with Lua injection script

@@ -17,7 +17,7 @@ spec:
 
         image:
           repository: ghcr.io/open-webui/open-webui
-          tag: 0.12.4
+          tag: 0.13.5
 
         ports:
           containerPort: 8080

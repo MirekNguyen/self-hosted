@@ -1,7 +1,7 @@
 # Navidrome
 
 Server: `music.mirekng.com`
-Image: `deluan/navidrome:0.64.2`
+Image: `deluan/navidrome:0.65.0`
 
 Music server with Subsonic/OpenSubsonic API. First visit to the UI creates the admin user.
 

@@ -17,7 +17,7 @@ spec:
 
         image:
           repository: nousresearch/hermes-agent
-          tag: v0.22.5
+          tag: v0.23.6
 
         args: ["gateway", "run"]
 

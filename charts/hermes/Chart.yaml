@@ -3,4 +3,4 @@ name: hermes
 description: Hermes Agent (hermes.mirekng.com dashboard, gateway.mirekng.com API) with Telegram gateway
 type: application
 version: 0.1.0
-appVersion: "v0.22.5"
+appVersion: "v0.23.6"

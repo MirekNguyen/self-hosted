@@ -2,7 +2,7 @@
 
 Server: `chat.mirekng.com`
 Chart: `charts/open-webui` (custom), app manifest `apps/open-webui.yml`
-Image: `ghcr.io/open-webui/open-webui:0.12.4`
+Image: `ghcr.io/open-webui/open-webui:0.13.5`
 
 Migrated from Dokploy on Hetzner to k3s on 2026-10-28 — see
 [changelog](changelog/2026-10-28-open-webui.md).

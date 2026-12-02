@@ -5,6 +5,9 @@ metadata:
   namespace: {{ .Values.namespace }}
 spec:
   replicas: 1
+  # Never run two postmasters on the same PGDATA during an image update.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: immich-postgres

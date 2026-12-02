@@ -15,7 +15,7 @@ spec:
 
         image:
           repository: ghcr.io/tensorchord/cloudnative-vectorchord
-          tag: "16.9-0.4.3"
+          tag: "16.15-1.1.1"
 
         db:
           name: immich

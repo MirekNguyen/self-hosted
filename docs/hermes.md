@@ -5,7 +5,7 @@ Hosts:
 - `gateway.mirekng.com` → OpenAI-compatible API server (port 8642, bearer `API_SERVER_KEY`)
 
 Chart: `charts/hermes` (custom), app manifest `apps/hermes.yml`
-Image: `nousresearch/hermes-agent:v0.22.5` (latest **GitHub release**, not `main`/`latest`)
+Image: `nousresearch/hermes-agent:v0.23.6` (latest **GitHub release**, not `main`/`latest`)
 
 Migrated from Dokploy on Hetzner to k3s on 2026-10-28 — see
 [changelog](changelog/2026-10-28-hermes.md).
