@@ -10,6 +10,9 @@ spec:
     matchLabels:
       app: "{{ .Values.appName }}-selector"
   replicas: {{ .Values.replicas }}
+  # Do not run two clients against the same session and downloads.
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:

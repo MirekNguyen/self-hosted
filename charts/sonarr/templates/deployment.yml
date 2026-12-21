@@ -10,6 +10,9 @@ spec:
     matchLabels:
       app: "{{ .Values.appName }}-selector"
   replicas: {{ .Values.replicas }}
+  # Stop the old SQLite writer before the replacement starts.
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
