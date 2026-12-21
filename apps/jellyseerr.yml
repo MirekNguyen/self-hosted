@@ -47,7 +47,7 @@ spec:
 
         initContainers:
           - name: fix-permissions
-            image: alpine:latest
+            image: alpine:3.25.1
             command: ["sh", "-c", "chown -R 1000:1000 /app/config"]
             volumeMounts:
               - mountPath: /app/config
