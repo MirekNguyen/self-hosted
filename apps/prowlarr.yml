@@ -17,7 +17,7 @@ spec:
 
         image:
           repository: linuxserver/prowlarr
-          tag: 3.1.0
+          tag: 3.1.0.5799-ls173
 
         ports:
           containerPort: 9696

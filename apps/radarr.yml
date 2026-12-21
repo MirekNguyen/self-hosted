@@ -17,7 +17,7 @@ spec:
 
         image:
           repository: linuxserver/radarr
-          tag: 7.0.3
+          tag: 7.0.3.10918-ls331
 
         ports:
           containerPort: 7878
