@@ -16,6 +16,8 @@ spec:
       labels:
         app: immich-postgres
     spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 120
       containers:
         - name: postgres
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -27,21 +29,38 @@ spec:
             - name: POSTGRES_USER
               value: "{{ .Values.db.user }}"
             - name: POSTGRES_PASSWORD
-              value: "{{ .Values.db.password }}"
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "db.existingSecret is required" .Values.db.existingSecret }}
+                  key: password
             - name: POSTGRES_INITDB_ARGS
               value: "--data-checksums"
             - name: PGDATA
               value: "/var/lib/postgresql/data/pgdata"
-          args:
-            - "-c"
-            - "shared_preload_libraries=vchord.so"
+          # The Immich image supplies its own config_file and preloads vchord.
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -ec
+                - exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 5
+            timeoutSeconds: 3
           volumeMounts:
             - name: db-data
               mountPath: /var/lib/postgresql/data
+              # Isolate this cluster from the original PG16 directory on the PVC.
+              subPath: {{ required "db.dataSubPath is required" .Values.db.dataSubPath | quote }}
+            - name: dshm
+              mountPath: /dev/shm
       volumes:
         - name: db-data
           persistentVolumeClaim:
             claimName: immich-db-pvc
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 128Mi
 ---
 apiVersion: v1
 kind: Service

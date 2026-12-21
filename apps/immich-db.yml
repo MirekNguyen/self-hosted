@@ -14,13 +14,14 @@ spec:
         namespace: immich
 
         image:
-          repository: ghcr.io/tensorchord/cloudnative-vectorchord
-          tag: "16.9-0.4.3"
+          repository: ghcr.io/immich-app/postgres
+          tag: "19-vectorchord1.5.0"
 
         db:
           name: immich
           user: immich
-          password: immich
+          existingSecret: immich-db-secret
+          dataSubPath: pg19
 
   destination:
     server: https://kubernetes.default.svc
