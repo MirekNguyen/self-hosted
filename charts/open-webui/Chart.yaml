@@ -3,4 +3,4 @@ name: open-webui
 description: Open WebUI (chat.mirekng.com) - self-hosted LLM chat frontend
 type: application
 version: 0.1.0
-appVersion: "0.12.4"
+appVersion: "0.14.3"

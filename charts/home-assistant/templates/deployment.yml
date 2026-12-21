@@ -10,6 +10,9 @@ spec:
     matchLabels:
       app: "{{ .Values.appName }}-selector"
   replicas: {{ .Values.replicas }}
+  # Only one pod can listen on the node's Home Assistant port.
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
@@ -21,6 +24,10 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           ports:
             - containerPort: {{ .Values.ports.containerPort }}
+          readinessProbe:
+            tcpSocket:
+              port: {{ .Values.ports.containerPort }}
+            periodSeconds: 5
           env:
             - name: PUID
               value: "1000"
