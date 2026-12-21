@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: ghcr.io/immich-app/immich-charts
-    targetRevision: 0.13.4
+    targetRevision: 0.14.0
     chart: immich
     helm:
       valuesObject:
@@ -16,14 +16,7 @@ spec:
             containers:
               main:
                 image:
-                  tag: v3.4.2
-                env:
-                  DB_HOSTNAME: immich-postgres-service
-                  DB_PORT: "5432"
-                  DB_DATABASE_NAME: immich
-                  DB_USERNAME: immich
-                  DB_PASSWORD: immich
-                  REDIS_HOSTNAME: immich-valkey
+                  tag: v4.0.1
 
         immich:
           persistence:
@@ -37,9 +30,20 @@ spec:
           enabled: true
           controllers:
             main:
-              # Hold writes for the PostgreSQL 19 restore.
-              replicas: 0
+              # A major upgrade must finish stopping the previous database client first.
               strategy: Recreate
+              containers:
+                main:
+                  env:
+                    DB_HOSTNAME: immich-postgres-service
+                    DB_PORT: "5432"
+                    DB_DATABASE_NAME: immich
+                    DB_USERNAME: immich
+                    DB_PASSWORD:
+                      valueFrom:
+                        secretKeyRef:
+                          name: immich-db-secret
+                          key: password
           ingress:
             main:
               enabled: true
