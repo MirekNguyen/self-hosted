@@ -1,12 +1,12 @@
 # Sonarr
 
 Server: `sonarr.mirekng.com`
-Image: `linuxserver/sonarr`
+Image: `linuxserver/sonarr:develop-5.0.0.3190-ls218`
 
 ## Configuration
 
 - **API key**: stored in app config (`/config/config.xml`)
-- **Branch**: main
+- **Branch**: `develop` (v5). The v4 stable release cannot read the upgraded database.
 - **Auth**: Forms (required)
 - **Analytics**: disabled
 - **Database**: SQLite
@@ -70,9 +70,12 @@ All series have `seasonFolder: true`. Sonarr organizes episode files into `Seaso
 
 ## Known issues
 
+- Sonarr and Radarr warn that qBittorrent can remove completed downloads before import. See [the share limits](qbittorrent.md#seeding-settings).
 - **ntfy notifications failing (401)**: The password for user `binh` on `ntfy.mirekng.com` is wrong or expired. Needs manual reset in Sonarr Settings > Connect > ntfy.sh. Triggers are correctly configured (onGrab, onDownload, onImportComplete all enabled).
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Updated the v5 develop build and checked application health.
 
 - [2026-04-10](changelog/2026-04-10-media-stack.md) — Enabled hardlinks, enabled extra file import, removed dead Transmission client and Ruddarr webhook, image update 4.0.16 -> 4.0.17
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Enabled episode renaming, enabled quality upgrades for HD-1080p, fixed ntfy notification triggers

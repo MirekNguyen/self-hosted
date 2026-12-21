@@ -1,7 +1,7 @@
 # Bazarr
 
 Server: `bazarr.mirekng.com`
-Image: `linuxserver/bazarr`
+Image: `linuxserver/bazarr:1.6.3`
 
 ## Configuration
 
@@ -41,6 +41,8 @@ Image: `linuxserver/bazarr`
 - **OpenSubtitles.com throttling**: Free accounts get rate-limited (HTTP 426). Bazarr handles this automatically with 10-minute backoff cycles. Not an error — expected behavior.
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Upgraded to 1.6.3 and checked the Sonarr and Radarr connections.
 
 - [2026-04-10](changelog/2026-04-10-media-stack.md) — Disabled analytics
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Set only_monitored to true for Sonarr and Radarr

@@ -1,14 +1,17 @@
 # Jellyseerr (Seerr)
 
 Server: `jellyseerr.mirekng.com`
-Image: `ghcr.io/seerr-team/seerr` (migrated from `fallenbagel/jellyseerr`)
+Image: `ghcr.io/seerr-team/seerr:v3.5.2`
+
+The `alpine:3.25.1` init container sets ownership of `/app/config` before
+Seerr starts. `Recreate` stops the previous SQLite writer first.
 
 ## Migration to Seerr v3
 
 Jellyseerr was renamed to Seerr in v3.0.0. The project merged Overseerr and Jellyseerr into a single codebase under `seerr-team/seerr`. Key migration changes:
 
 - **Image**: `fallenbagel/jellyseerr:2.7.3` -> `ghcr.io/seerr-team/seerr:v3.0.1`
-- **Runs as non-root**: UID 1000 (`node` user) — init container chowns config on first start
+- **Runs as non-root**: UID 1000 (`node` user) — init container chowns config on each pod start
 - **Security context**: drops all capabilities, no privilege escalation, seccomp profile
 - **Auto-migration**: data migrates automatically on first start with the new image
 
@@ -51,5 +54,7 @@ Jellyseerr was renamed to Seerr in v3.0.0. The project merged Overseerr and Jell
 None currently.
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the permissions init image and switched to Recreate.
 
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Migrated to Seerr v3.0.1, fixed enableSeasonFolders, fixed externalHostname

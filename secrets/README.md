@@ -48,3 +48,12 @@ kubectl create secret generic universal-auth-credentials \
 ```
 
 **Note:** Replace `<your-cloudflare-api-key>`, `<your-client-id>`, and `<your-client-secret>` with your actual secret values.
+
+## 3. Immich database credential
+
+The `immich-db` and `immich` Applications both require the Kubernetes Secret
+`immich-db-secret` in namespace `immich`, key `password`. This credential
+is provisioned separately from Infisical. Restore the matching Secret
+before starting an existing PostgreSQL cluster. For a fresh install,
+generate a random password and provision the Secret before initializing
+PostgreSQL. See [Immich database and recovery](../docs/immich.md#database).

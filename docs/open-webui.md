@@ -2,7 +2,7 @@
 
 Server: `chat.mirekng.com`
 Chart: `charts/open-webui` (custom), app manifest `apps/open-webui.yml`
-Image: `ghcr.io/open-webui/open-webui:0.13.5`
+Image: `ghcr.io/open-webui/open-webui:0.14.3`
 
 Migrated from Dokploy on Hetzner to k3s on 2026-10-28 — see
 [changelog](changelog/2026-10-28-open-webui.md).
@@ -55,6 +55,10 @@ Most Open WebUI settings (OpenAI connections, models, etc.) are *persistent
 config* stored in `webui.db`, so changing the matching env var does not
 override what is already saved — change them in Admin Settings instead.
 
+Folder memories are visible to other users of a shared folder. At the
+0.14.3 upgrade the database had one account and no folders. Review saved
+folder memories before sharing a folder.
+
 ### Secret `open-webui-secret`
 
 Keys: `WEBUI_SECRET_KEY`, `OAUTH_CLIENT_SECRET`, `OPENAI_API_KEY`,
@@ -64,13 +68,13 @@ Keys: `WEBUI_SECRET_KEY`, `OAUTH_CLIENT_SECRET`, `OPENAI_API_KEY`,
 tokens. Recreate/rotate other keys with:
 
 ```sh
-kubectl create secret generic open-webui-secret -n default \
+kubectl --context=k3s create secret generic open-webui-secret -n default \
   --from-literal=WEBUI_SECRET_KEY='<existing value>' \
   --from-literal=OAUTH_CLIENT_SECRET='<PocketID client secret>' \
   --from-literal=OPENAI_API_KEY='<key>' \
   --from-literal=OPENAI_API_ENDPOINT='<endpoint>' \
-  --dry-run=client -o yaml | kubectl apply -f -
-kubectl rollout restart deploy/open-webui-deployment -n default
+  --dry-run=client -o yaml | kubectl --context=k3s apply -f -
+kubectl --context=k3s rollout restart deploy/open-webui-deployment -n default
 ```
 
 ## Upgrading
@@ -79,8 +83,8 @@ kubectl rollout restart deploy/open-webui-deployment -n default
 2. Back up first — consistent online SQLite snapshot via the backup API
    (safe while the app runs), written next to the live DB on the PVC:
    ```sh
-   P=$(kubectl get pod -n default -l app=open-webui-selector -o name)
-   kubectl exec -n default $P -- python3 -c "import sqlite3,datetime as d; s=sqlite3.connect('/app/backend/data/webui.db'); t=sqlite3.connect(f'/app/backend/data/webui.db.bak-{d.date.today()}'); s.backup(t); t.close()"
+   P=$(kubectl --context=k3s get pod -n default -l app=open-webui-selector -o name)
+   kubectl --context=k3s exec -n default $P -- python3 -c "import sqlite3,datetime as d; s=sqlite3.connect('/app/backend/data/webui.db'); t=sqlite3.connect(f'/app/backend/data/webui.db.bak-{d.date.today()}'); s.backup(t); t.close()"
    ```
    `uploads/` and `vector_db/` are on the same hostPath
    (`/storage/config/open-webui`) if a full file-level copy is wanted.
@@ -104,5 +108,7 @@ kubectl rollout restart deploy/open-webui-deployment -n default
   (sha256 in `.sha256` next to it). Remove once the new setup is trusted.
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Upgraded to 0.14.3 and checked the database and OIDC configuration.
 
 - [2026-10-28](changelog/2026-10-28-open-webui.md) — Migrated from Dokploy/Hetzner to k3s, upgraded 0.11.3 → 0.12.4

@@ -169,7 +169,7 @@ Rules for agents:
 | Immich DB | — | custom | PostgreSQL + VectorChord for Immich | `docs/immich.md` |
 | Open WebUI | chat.mirekng.com | custom | LLM chat UI (PocketID SSO), migrated from Dokploy | `docs/open-webui.md` |
 | Hermes Agent | hermes.mirekng.com (dashboard), gateway.mirekng.com (API) | custom | AI agent + Telegram bot, migrated from Dokploy | `docs/hermes.md` |
-| Home Assistant | home.mirekng.com | custom | Home automation | — |
+| Home Assistant | home.mirekng.com | custom | Home automation | `docs/home-assistant.md` |
 | ArgoCD | argocd.mirekng.com | kustomize (upstream) | GitOps deployment (self-managed) | `docs/argocd.md` |
 | cert-manager | — | external | TLS certificate automation (Let's Encrypt + Cloudflare DNS) | — |
 | External Secrets | — | external | Secrets sync from Infisical | — |

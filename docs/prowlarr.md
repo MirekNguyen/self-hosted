@@ -1,7 +1,7 @@
 # Prowlarr
 
 Server: `prowlarr.mirekng.com`
-Image: `linuxserver/prowlarr`
+Image: `linuxserver/prowlarr:3.1.0.5799-ls173`
 
 ## Configuration
 
@@ -50,6 +50,8 @@ Prowlarr syncs indexers to Sonarr and Radarr automatically. Any indexer changes 
 None currently.
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the stable LinuxServer build and verified the API.
 
 - [2026-04-10](changelog/2026-04-10-media-stack.md) — Disabled 1337x indexer (IP banned), image update 2.3.0 -> 2.3.5
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Disabled analytics, fixed YTS priority (25 -> 5)

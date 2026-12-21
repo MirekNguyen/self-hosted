@@ -5,7 +5,7 @@ Hosts:
 - `gateway.mirekng.com` → OpenAI-compatible API server (port 8642, bearer `API_SERVER_KEY`)
 
 Chart: `charts/hermes` (custom), app manifest `apps/hermes.yml`
-Image: `nousresearch/hermes-agent:v0.23.6` (latest **GitHub release**, not `main`/`latest`)
+Image: `nousresearch/hermes-agent:v1.0.8`
 
 Migrated from Dokploy on Hetzner to k3s on 2026-10-28 — see
 [changelog](changelog/2026-10-28-hermes.md).
@@ -69,6 +69,12 @@ Non-secret env in `apps/hermes.yml`: `HERMES_DASHBOARD=1`,
 Most behaviour lives in `/opt/data/config.yaml` (edit via the dashboard or
 `kubectl exec … hermes config set …`). Memory provider is **Hindsight**.
 
+On v1 the dashboard uses the profile's gateway for chat sessions
+(`dashboard.sessions` is unset). The config migrated to schema 60.
+On first boot plugin installation can take several minutes and restart
+the gateway inside the pod. Check the Telegram connection again after
+these restarts. Use `/reload mcp` and `/reload skills` for the v1 commands.
+
 ### Dashboard auth
 
 Since the June 2026 hardening the dashboard **refuses to bind a non-loopback
@@ -131,5 +137,7 @@ kubectl --context=k3s rollout restart deploy/hermes-deployment -n default
   (+ `.sha256`). Do **not** start it while k3s Hermes runs (Telegram conflict).
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Upgraded to v1.0.8, migrated the configuration and verified Telegram and API access.
 
 - [2026-10-28](changelog/2026-10-28-hermes.md) — Migrated from Dokploy/Hetzner to k3s, upgraded v2026.6.5 → v0.22.5, rotated `API_SERVER_KEY`

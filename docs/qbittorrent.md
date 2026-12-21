@@ -1,12 +1,12 @@
 # qBittorrent
 
 Server: `qbittorrent.mirekng.com`
-Image: `linuxserver/qbittorrent`
+Image: `linuxserver/qbittorrent:5.3.1_v2.1.3-ls495`
 
 ## Configuration
 
 - **WebUI user**: binh
-- **WebUI alternative UI**: VueTorrent (installed via `DOCKER_MODS=ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest`)
+- **WebUI**: built-in qBittorrent WebUI. VueTorrent is disabled in `apps/qbittorrent.yml`.
 - **CSRF protection**: disabled (required for reverse proxy access)
 - **Clickjacking protection**: disabled (required for reverse proxy access)
 
@@ -16,10 +16,11 @@ Image: `linuxserver/qbittorrent`
 |---------|-------|
 | Default save path | `/downloads/` |
 | Temp/incomplete path | `/downloads/incomplete/` |
-| Download speed limit | 5000 KB/s |
-| Upload speed limit | unlimited (0) |
-| Max active downloads | 5 |
-| Max active uploads | 5 |
+| Global download limit (`GlobalDLSpeedLimit`) | 61035 |
+| Global upload limit (`GlobalUPSpeedLimit`) | 30517 |
+| Max active downloads | 8 |
+| Max active uploads | 8 |
+| Max active torrents | 10 |
 | Queueing | enabled |
 | Add torrent stopped | false (starts immediately) |
 
@@ -27,9 +28,10 @@ Image: `linuxserver/qbittorrent`
 
 | Setting | Value |
 |---------|-------|
-| Max seeding time | 60 minutes |
-| Max inactive seeding time | unlimited (-1) |
-| Share limit action | Stop |
+| Max ratio | 1 |
+| Max seeding time | 1440 minutes |
+| Max inactive seeding time | 720 minutes |
+| Share limit action | `RemoveWithContent` |
 
 ### Network
 
@@ -45,17 +47,17 @@ Image: `linuxserver/qbittorrent`
 
 - File logging enabled, max 65KB, 1 day age, auto-delete old logs, backup enabled
 
-## VueTorrent
-
-Installed via linuxserver.io `DOCKER_MODS` mechanism, not the qBittorrent "Alternative WebUI" config setting. The mod (`ghcr.io/vuetorrent/vuetorrent-lsio-mod:latest`) installs VueTorrent during container init and configures qBittorrent to use it automatically.
-
-**Why not the built-in Alternative WebUI setting?** qBittorrent v5.1.4 returns HTTP 500 "Unacceptable file type, only regular file is allowed" when setting `alternative_webui_path` via either the config file or the API. This appears to be a v5 bug or security restriction that blocks all alternative WebUI paths regardless of content.
-
 ## Known issues
 
-None currently.
+- Sonarr and Radarr warn that automatic removal can delete a download
+  before import. The pre-upgrade backup already had `RemoveWithContent`.
+  The December update preserved the seeding and removal settings.
+- VueTorrent remains disabled because of the earlier
+  [alternative WebUI issue](https://github.com/qbittorrent/qBittorrent/issues/24030).
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the 5.3.1 image build and verified the existing session and WebUI.
 
 - [2026-04-10](changelog/2026-04-10-media-stack.md) — Seeding time changed from 1 minute to 60 minutes
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Fixed seeding time in config file, created incomplete directory, cleaned up .DS_Store files, added VueTorrent via DOCKER_MODS

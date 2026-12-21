@@ -29,4 +29,6 @@ Runs as uid/gid 1000 (official image, no PUID/PGID). Data and cache live on the 
 
 ## Changelog
 
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Confirmed 0.65.0 and aligned the chart metadata.
+
 - [2026-10-07](changelog/2026-10-07-navidrome.md) — Initial deploy

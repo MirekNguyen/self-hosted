@@ -1,7 +1,7 @@
 # Radarr
 
 Server: `radarr.mirekng.com`
-Image: `linuxserver/radarr`
+Image: `linuxserver/radarr:7.0.3.10918-ls331`
 
 ## Configuration
 
@@ -58,9 +58,11 @@ Image: `linuxserver/radarr`
 
 ## Known issues
 
-None currently.
+Sonarr and Radarr warn that qBittorrent can remove completed downloads before import. See [the share limits](qbittorrent.md#seeding-settings).
 
 ## Changelog
+
+- [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the stable LinuxServer build and verified the API.
 
 - [2026-04-10](changelog/2026-04-10-media-stack.md) — Enabled extra file import (.srt), removed dead Transmission client, image update 6.0.4 -> 6.1.1
 - [2026-04-10](changelog/2026-04-10-media-stack-optimization.md) — Enabled movie renaming, enabled quality upgrades for HD-1080p, removed dead Ruddarr webhook
