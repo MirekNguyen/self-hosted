@@ -35,6 +35,11 @@ spec:
 
         server:
           enabled: true
+          controllers:
+            main:
+              # Hold writes for the PostgreSQL 19 restore.
+              replicas: 0
+              strategy: Recreate
           ingress:
             main:
               enabled: true
