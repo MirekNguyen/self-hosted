@@ -1,0 +1,109 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookorbit-postgres
+  namespace: {{ .Values.namespace }}
+spec:
+  selector:
+    app: bookorbit-postgres
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bookorbit-postgres
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  podSelector:
+    matchLabels:
+      app: bookorbit-postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: bookorbit
+      ports:
+        - port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookorbit-postgres
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bookorbit-postgres
+  template:
+    metadata:
+      labels:
+        app: bookorbit-postgres
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: "{{ .Values.postgres.image.repository }}:{{ .Values.postgres.image.tag }}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: bookorbit
+            - name: POSTGRES_USER
+              value: bookorbit
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.existingSecret }}
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: database
+              mountPath: /var/lib/postgresql/data
+            - name: shm
+              mountPath: /dev/shm
+          startupProbe:
+            exec: &ping
+              command: [pg_isready, -h, "127.0.0.1", -U, bookorbit, -d, bookorbit]
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 60
+          readinessProbe:
+            exec: *ping
+            periodSeconds: 10
+            timeoutSeconds: 4
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1500Mi
+      volumes:
+        - name: database
+          persistentVolumeClaim:
+            claimName: {{ .Values.postgres.claim }}
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi

@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookorbit
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bookorbit
+  template:
+    metadata:
+      labels:
+        app: bookorbit
+      annotations:
+        checksum/indexer: {{ .Files.Get "files/gutenberg.mjs" | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # hostPath directories start out owned by root. Never recurse into existing books.
+        - name: prepare-folders
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            - sh
+            - -ec
+            - |
+              mkdir -p /data/gutenberg /data/plugins/indexers/gutenberg
+              chown 1000:1000 /books /data /data/gutenberg /data/plugins /data/plugins/indexers
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+              add: [CHOWN, DAC_OVERRIDE]
+          volumeMounts:
+            - name: library
+              mountPath: /books
+            - name: data
+              mountPath: /data
+      containers:
+        - name: bookorbit
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: {{ .Values.existingSecret }}
+          env:
+            - name: APP_URL
+              value: "https://{{ .Values.ingress.host }}"
+            - name: CLIENT_URL
+              value: "https://{{ .Values.ingress.host }}"
+            - name: POSTGRES_HOST
+              value: bookorbit-postgres
+            - name: POSTGRES_USER
+              value: bookorbit
+            - name: POSTGRES_DB
+              value: bookorbit
+            - name: LIBRARY_BROWSE_ROOT
+              value: /books
+            - name: NODE_MAX_OLD_SPACE_SIZE
+              value: "1536"
+            - name: HOME
+              value: /tmp
+            - name: TZ
+              value: Europe/Prague
+          volumeMounts:
+            - name: library
+              mountPath: /books
+            - name: data
+              mountPath: /data
+            - name: downloads
+              mountPath: /downloads
+              readOnly: true
+            - name: indexer
+              mountPath: /data/plugins/indexers/gutenberg/index.mjs
+              subPath: gutenberg.mjs
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet: &health
+              path: /api/v1/health
+              port: http
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 72
+          readinessProbe:
+            httpGet: *health
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              memory: 2560Mi
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: {{ .Values.libraryClaim }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.dataClaim }}
+        - name: downloads
+          persistentVolumeClaim:
+            claimName: {{ .Values.downloadsClaim }}
+            readOnly: true
+        - name: indexer
+          configMap:
+            name: bookorbit-gutenberg
+        - name: tmp
+          emptyDir:
+            sizeLimit: 4Gi

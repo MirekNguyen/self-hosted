@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bookorbit-data-pv
+spec:
+  capacity:
+    storage: 5Gi
+  storageClassName: local-storage
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: bookorbit-data-pvc
+    namespace: default
+  hostPath:
+    path: /storage/config/bookorbit/data
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bookorbit-data-pvc
+  namespace: default
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-storage
+  volumeName: bookorbit-data-pv
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bookorbit-postgres-pv
+spec:
+  capacity:
+    storage: 10Gi
+  storageClassName: local-storage
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: bookorbit-postgres-pvc
+    namespace: default
+  hostPath:
+    path: /storage/config/bookorbit/postgres
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bookorbit-postgres-pvc
+  namespace: default
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-storage
+  volumeName: bookorbit-postgres-pv
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bookorbit-library-pv
+spec:
+  capacity:
+    storage: 30Gi
+  storageClassName: local-storage
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: bookorbit-library-pvc
+    namespace: default
+  hostPath:
+    path: /storage/books
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bookorbit-library-pvc
+  namespace: default
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-storage
+  volumeName: bookorbit-library-pv
+  resources:
+    requests:
+      storage: 30Gi

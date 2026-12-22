@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookorbit-gutenberg
+  namespace: {{ .Values.namespace }}
+data:
+  catalog.py: |
+{{ .Files.Get "files/catalog.py" | indent 4 }}
+  gutenberg.mjs: |
+{{ .Files.Get "files/gutenberg.mjs" | indent 4 }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bookorbit-gutenberg
+  namespace: {{ .Values.namespace }}
+spec:
+  schedule: "23 3 * * 1"
+  timeZone: Europe/Prague
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: refresh
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              command: [python3, /code/catalog.py]
+              securityContext:
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: catalog
+                  mountPath: /catalog
+                  subPath: gutenberg
+                - name: code
+                  mountPath: /code
+                  readOnly: true
+          volumes:
+            - name: catalog
+              persistentVolumeClaim:
+                claimName: {{ .Values.dataClaim }}
+            - name: code
+              configMap:
+                name: bookorbit-gutenberg
