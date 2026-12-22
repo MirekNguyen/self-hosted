@@ -25,7 +25,7 @@ spec:
         libraryClaim: bookorbit-library-pvc
         downloadsClaim: media-pvc
         ingress:
-          enabled: false
+          enabled: true
           host: books.mirekng.com
           sslSecretName: ssl-certificate
   destination:
