@@ -20,6 +20,7 @@ Image: `linuxserver/prowlarr:3.1.0.5799-ls173`
 | 5 | YTS | torrent | Yes | 5 | - | Movies only, small files |
 | 7 | EZTV | torrent | Yes | 3 | 5 | TV-only (scene releases), uses FlareSolverr, URL: `eztvx.to` |
 | 8 | LimeTorrents | torrent | Yes | 5 | 5 | TV/movies fallback |
+| 9 | Knaben | torrent | Yes | 5 | 5 | General purpose, including e-books |
 
 ### Indexer proxies
 
@@ -45,11 +46,17 @@ Image: `linuxserver/prowlarr:3.1.0.5799-ls173`
 
 Prowlarr syncs indexers to Sonarr and Radarr automatically. Any indexer changes in Prowlarr propagate to both.
 
+[BookOrbit](bookorbit.md) queries Knaben and The Pirate Bay through the Torznab
+endpoints `/9/api` and `/3/api` for e-books. Update those two connections in
+BookOrbit if the indexer IDs or Prowlarr API key change.
+
 ## Known issues
 
 None currently.
 
 ## Changelog
+
+- [2026-12-22](changelog/2026-12-22-bookorbit.md) — Verified book searches through two existing indexers.
 
 - [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the stable LinuxServer build and verified the API.
 

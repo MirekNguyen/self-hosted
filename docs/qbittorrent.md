@@ -24,6 +24,10 @@ Image: `linuxserver/qbittorrent:5.3.1_v2.1.3-ls495`
 | Queueing | enabled |
 | Add torrent stopped | false (starts immediately) |
 
+[BookOrbit](bookorbit.md) uses category `bookorbit` with save path `/downloads`.
+It authenticates via the WebUI, reads this volume read-only and copies books to
+the NVMe. Update the client in BookOrbit if the WebUI password changes.
+
 ### Seeding settings
 
 | Setting | Value |
@@ -56,6 +60,8 @@ Image: `linuxserver/qbittorrent:5.3.1_v2.1.3-ls495`
   [alternative WebUI issue](https://github.com/qbittorrent/qBittorrent/issues/24030).
 
 ## Changelog
+
+- [2026-12-22](changelog/2026-12-22-bookorbit.md) — Added the `bookorbit` category and verified the client login.
 
 - [2026-12-21](changelog/2026-12-21-app-updates.md) — Pinned the 5.3.1 image build and verified the existing session and WebUI.
 

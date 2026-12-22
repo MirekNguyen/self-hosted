@@ -108,9 +108,9 @@ Secrets are managed via **Infisical** through the **External Secrets Operator**:
 - **Volumes**: hostPath-based PV/PVCs defined in `volumes/`. Data lives on the Beelink's local disk under `/storage/`.
 - **Longhorn volumes**: Legacy PV/PVCs in `longhorn-volumes/` from when Longhorn was in use.
 - **Filesystem layout**:
-  - `/downloads` -> `/dev/sda1` (1.9TB HDD) — shared by qBittorrent, Sonarr, Radarr, Bazarr, Jellyfin
+  - `/downloads` -> `/dev/sda1` (1.9TB HDD) — shared by qBittorrent, Sonarr, Radarr, Bazarr, Jellyfin and BookOrbit (read-only)
   - `/config` -> `/dev/nvme0n1p2` (468GB NVMe) — per-app config PVCs
-  - Hardlinks work across all media apps because they share the same `/downloads` mount
+  - `/downloads` is exFAT. BookOrbit copies books into `/storage/books` on the NVMe.
 
 ## Key tools and paths
 
@@ -158,6 +158,7 @@ Rules for agents:
 |---------|-----------|-------|---------|------|
 | Jellyfin | tv.mirekng.com | custom | Media server (with subtitle proxy sidecar) | `docs/jellyfin.md` |
 | Navidrome | music.mirekng.com | custom | Music server (Subsonic/OpenSubsonic) | `docs/navidrome.md` |
+| BookOrbit | books.mirekng.com | custom | E-book requests, library and reader with PostgreSQL | `docs/bookorbit.md` |
 | Sonarr | sonarr.mirekng.com | custom | TV show management | `docs/sonarr.md` |
 | Radarr | radarr.mirekng.com | custom | Movie management | `docs/radarr.md` |
 | Bazarr | bazarr.mirekng.com | custom | Subtitle management | `docs/bazarr.md` |
