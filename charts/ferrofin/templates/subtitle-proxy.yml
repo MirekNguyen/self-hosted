@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ferrofin-subtitle-proxy
+  namespace: {{ .Values.namespace }}
+data:
+  nginx.conf: |
+    worker_processes 1;
+    pid /tmp/openresty.pid;
+    error_log stderr crit;
+    events { worker_connections 256; }
+
+    http {
+      access_log off;
+      client_body_temp_path /tmp/body;
+      proxy_temp_path /tmp/proxy;
+      fastcgi_temp_path /tmp/fastcgi;
+      uwsgi_temp_path /tmp/uwsgi;
+      scgi_temp_path /tmp/scgi;
+
+      server {
+        listen 8097;
+        client_body_buffer_size 512k;
+        location / { return 404; }
+
+        location ~* ^/items/[^/]+/playbackinfo/?$ {
+          # Streamyfin and Fladder omit this flag. Ferrofin reads it from the
+          # POST body only. Keep the client's arrays and large integers intact.
+          access_by_lua_block {
+            if ngx.req.get_method() ~= "POST" then return end
+            local mime = ngx.var.content_type or ""
+            if not mime:lower():find("^application/json") then return end
+            ngx.req.read_body()
+            local body = ngx.req.get_body_data()
+            if not body or not body:find("^%s*{") then return end
+            local fields = require("cjson.safe").decode(body)
+            if not fields then return end
+            if fields.AlwaysBurnInSubtitleWhenTranscoding == nil and
+               fields.alwaysBurnInSubtitleWhenTranscoding == nil then
+              local comma = next(fields) and "," or ""
+              body = body:gsub("{", '{"AlwaysBurnInSubtitleWhenTranscoding":true' .. comma, 1)
+            else
+              body = body:gsub('("[Aa]lwaysBurnInSubtitleWhenTranscoding"%s*:%s*)false', '%1true', 1)
+            end
+            ngx.req.set_body_data(body)
+          }
+          proxy_set_header Host $host;
+          proxy_read_timeout 120s;
+          proxy_pass http://127.0.0.1:8096;
+        }
+      }
+    }

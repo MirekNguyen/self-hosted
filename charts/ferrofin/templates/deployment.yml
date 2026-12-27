@@ -14,6 +14,8 @@ spec:
     metadata:
       labels:
         app: ferrofin
+      annotations:
+        checksum/subtitle-proxy: {{ include (print $.Template.BasePath "/subtitle-proxy.yml") . | sha256sum }}
     spec:
       nodeSelector:
         kubernetes.io/hostname: {{ .Values.node }}
@@ -109,7 +111,36 @@ spec:
             timeoutSeconds: 5
             periodSeconds: 20
             failureThreshold: 5
+        - name: subtitle-proxy
+          image: "{{ .Values.subtitleProxy.image.repository }}:{{ .Values.subtitleProxy.image.tag }}"
+          securityContext: *restricted
+          command: ["/usr/local/openresty/bin/openresty"]
+          args: ["-c", "/etc/proxy/nginx.conf", "-e", "stderr", "-g", "daemon off;"]
+          ports:
+            - name: playback-info
+              containerPort: 8097
+          resources:
+            requests:
+              cpu: 5m
+              memory: 12Mi
+            limits:
+              memory: 96Mi
+          readinessProbe:
+            tcpSocket:
+              port: playback-info
+          volumeMounts:
+            - name: proxy-config
+              mountPath: /etc/proxy
+              readOnly: true
+            - name: proxy-tmp
+              mountPath: /tmp
       volumes:
+        - name: proxy-config
+          configMap:
+            name: ferrofin-subtitle-proxy
+        - name: proxy-tmp
+          emptyDir:
+            sizeLimit: 64Mi
         - name: config
           persistentVolumeClaim:
             claimName: {{ .Values.configClaim }}

@@ -10,6 +10,9 @@ spec:
     - name: http
       port: 8096
       targetPort: http
+    - name: playback-info
+      port: 8097
+      targetPort: playback-info
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -31,6 +34,7 @@ spec:
               app.kubernetes.io/name: traefik
       ports:
         - port: 8096
+        - port: 8097
 {{- if .Values.ingress.enabled }}
 ---
 apiVersion: traefik.io/v1alpha1
@@ -65,4 +69,21 @@ spec:
                 name: ferrofin-service
                 port:
                   name: http
+---
+# Only playback negotiation needs the subtitle flag. Stream media directly.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: ferrofin-playback-info
+  namespace: {{ .Values.namespace }}
+spec:
+  entryPoints: [websecure]
+  routes:
+    - kind: Rule
+      match: Host(`{{ .Values.ingress.host }}`) && Method(`POST`) && PathRegexp(`(?i)^/items/[^/]+/playbackinfo/?$`)
+      services:
+        - name: ferrofin-service
+          port: 8097
+  tls:
+    secretName: {{ .Values.ingress.sslSecretName }}
 {{- end }}
