@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ferrofin
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MirekNguyen/self-hosted
+    targetRevision: kubernetes
+    path: charts/ferrofin
+    helm:
+      valuesObject:
+        namespace: default
+        node: beelink
+        image:
+          repository: ghcr.io/mangoleaf/ferrofin
+          tag: v1.6.2
+        devicePlugin:
+          image:
+            repository: squat/generic-device-plugin
+            tag: "0.3.0"
+          renderGroup: 993
+        configClaim: ferrofin-config-pvc
+        mediaClaim: media-pvc
+        libraries: [anime, movies, tv-shows]
+        ingress:
+          enabled: false
+          host: ferrofin.mirekng.com
+          sslSecretName: ssl-certificate
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

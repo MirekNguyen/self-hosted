@@ -1,0 +1,62 @@
+# A plain hostPath cannot grant device cgroup access. Advertise only the render node.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ferrofin-render-device
+  namespace: {{ .Values.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  selector:
+    matchLabels:
+      app: ferrofin-render-device
+  template:
+    metadata:
+      labels:
+        app: ferrofin-render-device
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: {{ .Values.node }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: device-plugin
+          image: "{{ .Values.devicePlugin.image.repository }}:{{ .Values.devicePlugin.image.tag }}"
+          args:
+            - --listen=127.0.0.1:8080
+            - --domain=devices.mirekng.com
+            - --device
+            - |
+              name: ferrofin-render
+              groups:
+                - paths:
+                    - path: /dev/dri/renderD128
+                      permissions: rw
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          volumeMounts:
+            - name: kubelet
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: render
+              mountPath: /dev/dri/renderD128
+              readOnly: true
+      volumes:
+        - name: kubelet
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+            type: Directory
+        - name: render
+          hostPath:
+            path: /dev/dri/renderD128
+            type: CharDevice

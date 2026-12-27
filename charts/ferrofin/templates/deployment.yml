@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ferrofin-deployment
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ferrofin
+  template:
+    metadata:
+      labels:
+        app: ferrofin
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: {{ .Values.node }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        supplementalGroups: [{{ .Values.devicePlugin.renderGroup }}]
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Fail closed on an empty hostPath, missing database or disconnected media disk.
+        - name: check-library
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          command:
+            - sh
+            - -ec
+            - |
+              test -s /config/data/data/jellyfin.db || test -s /config/data/ferrofin.db
+              test -s /config/system.xml || test -s /config/system.json
+              {{- range .Values.libraries }}
+              test -n "$(ls -A /downloads/{{ . }} | head -n 1)"
+              {{- end }}
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts: &mounts
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+            {{- range .Values.libraries }}
+            - name: media
+              mountPath: /downloads/{{ . }}
+              subPath: {{ . }}
+              readOnly: true
+            {{- end }}
+      containers:
+        - name: ferrofin
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          securityContext: *restricted
+          ports:
+            - name: http
+              containerPort: 8096
+          env:
+            # Preserve the LinuxServer Jellyfin paths embedded in the database.
+            - name: FERROFIN_DATA_DIR
+              value: /config/data
+            - name: FERROFIN_CONFIG_DIR
+              value: /config
+            - name: FERROFIN_CACHE_DIR
+              value: /config/cache
+            - name: FERROFIN_PUBLISHED_URL
+              value: "https://{{ .Values.ingress.host }}"
+            - name: LIBVA_DRIVER_NAME
+              value: iHD
+            - name: LIBVA_DRIVERS_PATH
+              value: /usr/lib/jellyfin-ffmpeg/lib/dri
+            - name: TZ
+              value: Europe/Prague
+            - name: HOME
+              value: /tmp
+          resources:
+            requests:
+              cpu: 200m
+              memory: 384Mi
+            limits:
+              memory: 3Gi
+              devices.mirekng.com/ferrofin-render: 1
+          volumeMounts: *mounts
+          startupProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 72
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            timeoutSeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            timeoutSeconds: 5
+            periodSeconds: 20
+            failureThreshold: 5
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Values.configClaim }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ .Values.mediaClaim }}
+            readOnly: true
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi

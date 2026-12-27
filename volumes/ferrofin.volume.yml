@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ferrofin-config-pv
+spec:
+  capacity:
+    storage: 15Gi
+  storageClassName: local-storage
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: ferrofin-config-pvc
+    namespace: default
+  hostPath:
+    path: /storage/config/ferrofin
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ferrofin-config-pvc
+  namespace: default
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-storage
+  volumeName: ferrofin-config-pv
+  resources:
+    requests:
+      storage: 15Gi
