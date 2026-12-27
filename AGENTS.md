@@ -108,7 +108,7 @@ Secrets are managed via **Infisical** through the **External Secrets Operator**:
 - **Volumes**: hostPath-based PV/PVCs defined in `volumes/`. Data lives on the Beelink's local disk under `/storage/`.
 - **Longhorn volumes**: Legacy PV/PVCs in `longhorn-volumes/` from when Longhorn was in use.
 - **Filesystem layout**:
-  - `/downloads` -> `/dev/sda1` (1.9TB HDD) — shared by qBittorrent, Sonarr, Radarr, Bazarr, Jellyfin and BookOrbit (read-only)
+  - `/downloads` -> `/dev/sda1` (1.9TB HDD) — shared by qBittorrent, Sonarr, Radarr, Bazarr and Jellyfin; read-only in Ferrofin and BookOrbit
   - `/config` -> `/dev/nvme0n1p2` (468GB NVMe) — per-app config PVCs
   - `/downloads` is exFAT. BookOrbit copies books into `/storage/books` on the NVMe.
 
@@ -157,6 +157,7 @@ Rules for agents:
 | Service | Subdomain | Chart | Purpose | Docs |
 |---------|-----------|-------|---------|------|
 | Jellyfin | tv.mirekng.com | custom | Media server (with subtitle proxy sidecar) | `docs/jellyfin.md` |
+| Ferrofin | ferrofin.mirekng.com | custom | Jellyfin compatibility trial with its own database and read-only media | `docs/ferrofin.md` |
 | Navidrome | music.mirekng.com | custom | Music server (Subsonic/OpenSubsonic) | `docs/navidrome.md` |
 | BookOrbit | books.mirekng.com | custom | E-book requests, library and reader with PostgreSQL | `docs/bookorbit.md` |
 | Sonarr | sonarr.mirekng.com | custom | TV show management | `docs/sonarr.md` |

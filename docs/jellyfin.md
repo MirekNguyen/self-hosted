@@ -140,6 +140,7 @@ kubectl exec -n default deployment/jellyfin-deployment -c jellyfin -- \
 
 ## Notes
 
+- [Ferrofin](ferrofin.md) runs alongside Jellyfin using an independent snapshot and the same media files. Keep the two config PVCs separate. Jellyfin remains the primary server during the trial.
 - The `encoding.xml` is stored on the Jellyfin config PVC (`/storage/config/jellyfin` on the host, mounted at `/config` in the container). Changes persist across pod restarts but are NOT managed by git — apply via `kubectl exec`.
 - The deployment requires `privileged: true` and `/dev/dri` host path mount for GPU access.
 - The pod runs with `supplementalGroups: [44]` (video group) for render node permissions.
