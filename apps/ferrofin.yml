@@ -29,7 +29,7 @@ spec:
         mediaClaim: media-pvc
         libraries: [anime, movies, tv-shows]
         ingress:
-          enabled: false
+          enabled: true
           host: ferrofin.mirekng.com
           sslSecretName: ssl-certificate
   destination:
